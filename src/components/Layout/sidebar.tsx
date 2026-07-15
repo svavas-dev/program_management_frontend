@@ -84,12 +84,12 @@ export const Sidebar: React.FC = () => {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.95 }}
               transition={{ type: "spring", stiffness: 300, damping: 25 }}
-              className="absolute bottom-14 left-4 w-52 bg-white text-pbl-green-dark border border-pbl-sand-border/40 rounded-2xl shadow-2xl p-2.5 z-50 space-y-1"
+              className="absolute bottom-14 left-4 w-56 bg-white text-pbl-green-dark border border-pbl-sand-border/40 rounded-2xl shadow-2xl p-2.5 z-50 space-y-1"
             >
               {/* User Identity Details */}
               <div className="px-2.5 py-2 border-b border-pbl-sand-light/50 mb-1.5 text-left">
-                <p className="text-xs font-extrabold leading-none text-pbl-green-dark">Dr. Rajesh Sharma</p>
-                <p className="text-[9px] text-pbl-sand-dark font-bold uppercase tracking-wider mt-1">Dean of Academics</p>
+                <p className="text-sm font-extrabold leading-none text-pbl-green-dark">Dr. Rajesh Sharma</p>
+                <p className="text-xs text-pbl-sand-dark font-bold uppercase tracking-wider mt-1">Dean of Academics</p>
               </div>
 
               {/* Menu items */}
@@ -98,7 +98,7 @@ export const Sidebar: React.FC = () => {
                   navigate(routes.profile);
                   setProfileOpen(false);
                 }}
-                className="w-full flex items-center justify-between px-2.5 py-2 text-xs font-bold text-pbl-green-dark/80 hover:bg-pbl-green-light/45 hover:text-pbl-green-dark rounded-xl transition-all cursor-pointer text-left"
+                className="w-full flex items-center justify-between px-2.5 py-2 text-sm font-bold text-pbl-green-dark/80 hover:bg-pbl-green-light/45 hover:text-pbl-green-dark rounded-xl transition-all cursor-pointer text-left"
               >
                 <span className="flex items-center gap-2">
                   <User className="w-4 h-4 text-pbl-green-medium" /> My Profile
@@ -111,7 +111,7 @@ export const Sidebar: React.FC = () => {
                   navigate(routes.settings);
                   setProfileOpen(false);
                 }}
-                className="w-full flex items-center justify-between px-2.5 py-2 text-xs font-bold text-pbl-green-dark/80 hover:bg-pbl-green-light/45 hover:text-pbl-green-dark rounded-xl transition-all cursor-pointer text-left"
+                className="w-full flex items-center justify-between px-2.5 py-2 text-sm font-bold text-pbl-green-dark/80 hover:bg-pbl-green-light/45 hover:text-pbl-green-dark rounded-xl transition-all cursor-pointer text-left"
               >
                 <span className="flex items-center gap-2">
                   <Settings className="w-4 h-4 text-pbl-green-medium" /> Settings
@@ -124,7 +124,7 @@ export const Sidebar: React.FC = () => {
                   navigate(routes.notifications);
                   setProfileOpen(false);
                 }}
-                className="w-full flex items-center justify-between px-2.5 py-2 text-xs font-bold text-pbl-green-dark/80 hover:bg-pbl-green-light/45 hover:text-pbl-green-dark rounded-xl transition-all cursor-pointer text-left"
+                className="w-full flex items-center justify-between px-2.5 py-2 text-sm font-bold text-pbl-green-dark/80 hover:bg-pbl-green-light/45 hover:text-pbl-green-dark rounded-xl transition-all cursor-pointer text-left"
               >
                 <span className="flex items-center gap-2">
                   <Bell className="w-4 h-4 text-pbl-green-medium" /> Notifications
@@ -137,7 +137,7 @@ export const Sidebar: React.FC = () => {
                   alert("Logging out from program management panel...");
                   setProfileOpen(false);
                 }}
-                className="w-full flex items-center justify-between px-2.5 py-2 text-xs font-bold text-pbl-danger-main hover:bg-pbl-danger-bg rounded-xl transition-all cursor-pointer text-left"
+                className="w-full flex items-center justify-between px-2.5 py-2 text-sm font-bold text-pbl-danger-main hover:bg-pbl-danger-bg rounded-xl transition-all cursor-pointer text-left"
               >
                 <span className="flex items-center gap-2">
                   <LogOut className="w-4 h-4" /> Log Out

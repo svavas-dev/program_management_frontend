@@ -13,7 +13,7 @@ export const Header: React.FC = () => {
         <h1 className="text-xl font-black tracking-tight leading-tight text-pbl-green-dark">
           PBL Program
         </h1>
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-pbl-sand-dark">
+        <span className="text-xs font-semibold uppercase tracking-wider text-pbl-sand-dark">
           Program Management Panel
         </span>
       </div>

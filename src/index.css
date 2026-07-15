@@ -6,6 +6,27 @@ html, body, #root {
   margin: 0;
   padding: 0;
   height: 100%;
-  background-color: #F5F0E9;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #FAF7F5;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Outfit', sans-serif !important;
+  letter-spacing: -0.02em;
+}
+
+/* Custom scrollbars matching the warm beige theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF7F5;
+}
+::-webkit-scrollbar-thumb {
+  background: #EEDDCC;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C6B49D;
 }

@@ -32,7 +32,7 @@ export const NotificationsPage: React.FC = () => {
 
   const getTypeBadge = (type: string) => {
     switch (type) {
-      case "URGENT": return "text-[#E07A5F] bg-[#E07A5F]/10 border border-[#E07A5F]/20";
+      case "URGENT": return "text-[#C66B3D] bg-[#C66B3D]/10 border border-[#C66B3D]/20";
       case "SUCCESS": return "text-pbl-success-main bg-pbl-success-bg border border-pbl-success-main/20";
       default: return "text-pbl-sand-dark bg-pbl-sand-bg border border-pbl-sand-border/30";
     }
@@ -54,7 +54,7 @@ export const NotificationsPage: React.FC = () => {
             <button onClick={markAllRead} className="text-xs font-bold text-pbl-green-main hover:text-pbl-green-dark flex items-center transition-colors px-3 py-1.5 border border-pbl-sand-border/40 rounded-xl hover:bg-pbl-sand-bg/25">
               <CheckSquare className="w-3.5 h-3.5 mr-1" /> Mark All Read
             </button>
-            <button onClick={clearAll} className="text-xs font-bold text-[#E07A5F] hover:text-[#C55A3F] flex items-center transition-colors px-3 py-1.5 border border-pbl-sand-border/40 rounded-xl hover:bg-pbl-sand-bg/25">
+            <button onClick={clearAll} className="text-xs font-bold text-[#C66B3D] hover:text-[#8B5A2B] flex items-center transition-colors px-3 py-1.5 border border-pbl-sand-border/40 rounded-xl hover:bg-pbl-sand-bg/25">
               <Trash className="w-3.5 h-3.5 mr-1" /> Clear All
             </button>
           </div>
@@ -84,7 +84,7 @@ export const NotificationsPage: React.FC = () => {
                   <div className="flex items-center justify-between md:justify-end gap-3 flex-shrink-0 text-[10px] text-pbl-sand-dark font-semibold">
                     <span>{item.date}</span>
                     {!item.read && (
-                      <div className="w-2.5 h-2.5 rounded-full bg-[#E07A5F]" title="Unread alert" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#C66B3D]" title="Unread alert" />
                     )}
                   </div>
                 </div>

@@ -30,7 +30,7 @@ const RadialRing: React.FC<{ value: number; size?: number; strokeWidth?: number;
   value,
   size = 80,
   strokeWidth = 6,
-  color = "#2D6A4F",
+  color = "#8B5A2B",
   label,
 }) => {
   const radius = (size - strokeWidth) / 2;
@@ -101,7 +101,7 @@ export const OutcomeAssessment: React.FC = () => {
           <h3 className="text-xs font-bold text-pbl-green-dark uppercase tracking-wider mb-5 flex items-center"><BarChart3 className="w-4 h-4 mr-2 text-pbl-green-main" />Overall Skills</h3>
           <div className="flex flex-wrap justify-center md:justify-between gap-6">
             {competencies.map((comp, idx) => (
-              <RadialRing key={idx} value={comp.score} label={comp.name} color={comp.score >= comp.target ? "#2D6A4F" : "#D4A373"} />
+              <RadialRing key={idx} value={comp.score} label={comp.name} color={comp.score >= comp.target ? "#8B5A2B" : "#C66B3D"} />
             ))}
           </div>
         </motion.div>

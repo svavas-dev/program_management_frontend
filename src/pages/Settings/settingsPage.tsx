@@ -71,7 +71,7 @@ export const SettingsPage: React.FC = () => {
                   <p className="font-bold text-pbl-green-dark">Lock Term Score Entries</p>
                   <p className="text-[10px] text-pbl-sand-dark font-semibold mt-0.5">Prevent further changes to term marks after grade publication.</p>
                 </div>
-                <button className="bg-[#E07A5F] hover:bg-[#D96A4F] text-white text-[10px] font-bold px-3 py-1.5 rounded-lg transition-colors shadow">
+                <button className="bg-[#C66B3D] hover:bg-[#8B5A2B] text-white text-[10px] font-bold px-3 py-1.5 rounded-lg transition-colors shadow">
                   Lock Term Scores
                 </button>
               </div>

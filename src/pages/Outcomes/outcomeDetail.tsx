@@ -413,8 +413,8 @@ export const OutcomeDetail: React.FC = () => {
                 {/* 3. Improvement Action Plan sub-tab */}
                 {activeTab === "improvement" && (
                   <div className="space-y-4">
-                    <div className="bg-[#E07A5F]/10 border border-[#E07A5F]/20 p-4 rounded-xl flex items-start space-x-3">
-                      <AlertTriangle className="w-5 h-5 text-[#E07A5F] flex-shrink-0 mt-0.5" />
+                    <div className="bg-[#C66B3D]/10 border border-[#C66B3D]/20 p-4 rounded-xl flex items-start space-x-3">
+                      <AlertTriangle className="w-5 h-5 text-[#C66B3D] flex-shrink-0 mt-0.5" />
                       <div>
                         <h4 className="text-xs font-extrabold text-pbl-green-dark">Dean Improvement Directives</h4>
                         <p className="text-[10px] text-pbl-sand-dark font-medium mt-1 leading-relaxed">

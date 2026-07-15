@@ -10,39 +10,40 @@ module.exports = {
       colors: {
         pbl: {
           green: {
-            light: '#E2ECE9',
-            medium: '#52B788',
-            main: '#2D6A4F',
-            dark: '#1B4332',
-            hover: '#1B4332',
+            light: '#FDF6E9',      // cream
+            medium: '#C66B3D',     // desertSaddle
+            main: '#8B5A2B',       // weatheredSaddle
+            dark: '#2C1810',       // espresso
+            hover: '#1A0D07',      // darker espresso
           },
           sand: {
-            bg: '#F5F0E9',
-            light: '#EAE3DB',
-            main: '#BFB09C',
-            dark: '#B0A18E',
-            border: '#B8A790',
+            bg: '#FAF7F5',         // beige bg
+            light: '#FAF3E5',
+            main: '#EEDDCC',
+            dark: '#8B5A2B',
+            border: '#EEDDCC',
           },
           success: {
-            main: '#10B981',
-            bg: '#ECFDF5',
+            main: '#8B5A2B',       // weatheredSaddle
+            bg: '#FDF6E9',
           },
           warning: {
-            main: '#F59E0B',
-            bg: '#FFFBEB',
+            main: '#C66B3D',       // desertSaddle
+            bg: '#FAF3E5',
           },
           danger: {
-            main: '#EF4444',
-            bg: '#FEF2F2',
+            main: '#E76F51',       // clay
+            bg: '#FAF7F5',
           },
           info: {
-            main: '#3B82F6',
-            bg: '#EFF6FF',
+            main: '#C66B3D',
+            bg: '#FDF6E9',
           }
         }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Outfit', 'sans-serif'],
       },
     },
   },

@@ -13,6 +13,7 @@ export const routes = {
   profile: "/profile",
   settings: "/settings",
   notifications: "/notifications",
+  superAdmin: "/super-admin",
 };
 
 export function buildRoute(

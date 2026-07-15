@@ -32,6 +32,7 @@ interface ProjectItem {
   completionRate: number;
   qualityRating: number;
   status: "ACTIVE" | "COMPLETED" | "REVIEW_REQUIRED";
+  spec?: string;
 }
 
 /* ═══════════════════════════════════════
@@ -232,20 +233,28 @@ export const ProjectsList: React.FC = () => {
   const [searchParams] = useSearchParams();
   const initialStatus = searchParams.get("status") || "All";
   const sponsorParam = searchParams.get("sponsor");
+  const specParam = searchParams.get("spec") || "All";
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterSponsor, setFilterSponsor] = useState(sponsorParam ? "external" : "All");
   const [filterTech, setFilterTech] = useState("All");
+  const [filterSpec, setFilterSpec] = useState(specParam);
   const [filterStatus, setFilterStatus] = useState(initialStatus === "All" ? "All" : initialStatus);
   const [wizardOpen, setWizardOpen] = useState(false);
 
   const [projects, setProjects] = useState<ProjectItem[]>([
-    { id: "proj-101", name: "Solar Powered Grid Optimizer", type: "PRODUCT", sponsor: "Tata Power", tech: "IoT", mentor: "Dr. Amit Sharma", membersCount: 4, completionRate: 95, qualityRating: 4.8, status: "COMPLETED" },
-    { id: "proj-102", name: "Autonomous Campus Delivery Bot", type: "RESEARCH_INNOVATION", sponsor: "Agritech Ltd.", tech: "Python", mentor: "Dr. Rajesh Gupta", membersCount: 5, completionRate: 75, qualityRating: 4.5, status: "ACTIVE" },
-    { id: "proj-103", name: "E-Commerce Blockchain Ledger", type: "PRODUCT", sponsor: "Self-Sponsored", tech: "Blockchain", mentor: "Dr. Rajesh Gupta", membersCount: 4, completionRate: 30, qualityRating: 3.9, status: "ACTIVE" },
-    { id: "proj-104", name: "Student Resource Allocator", type: "SERVICE", sponsor: "Municipal Corp.", tech: "Web App", mentor: "Prof. Sandeep Verma", membersCount: 3, completionRate: 100, qualityRating: 4.9, status: "COMPLETED" },
-    { id: "proj-105", name: "Deep Learning Medical Imaging Bot", type: "RESEARCH_INNOVATION", sponsor: "MedTech India", tech: "Deep Learning", mentor: "Dr. Priya Patel", membersCount: 4, completionRate: 85, qualityRating: 4.2, status: "REVIEW_REQUIRED" },
-    { id: "proj-107", name: "IoT Smart Home Grid", type: "PRODUCT", sponsor: "Eco-Labs", tech: "IoT", mentor: "Dr. Priya Patel", membersCount: 3, completionRate: 45, qualityRating: 4.0, status: "ACTIVE" },
+    { id: "proj-101", name: "Solar Powered Grid Optimizer", type: "PRODUCT", sponsor: "Tata Power", tech: "IoT", mentor: "Dr. Amit Sharma", membersCount: 4, completionRate: 95, qualityRating: 4.8, status: "COMPLETED", spec: "AI / ML" },
+    { id: "proj-102", name: "Autonomous Campus Delivery Bot", type: "RESEARCH_INNOVATION", sponsor: "Agritech Ltd.", tech: "Python", mentor: "Dr. Rajesh Gupta", membersCount: 5, completionRate: 75, qualityRating: 4.5, status: "ACTIVE", spec: "Software Eng" },
+    { id: "proj-103", name: "E-Commerce Blockchain Ledger", type: "PRODUCT", sponsor: "Self-Sponsored", tech: "Blockchain", mentor: "Dr. Rajesh Gupta", membersCount: 4, completionRate: 30, qualityRating: 3.9, status: "ACTIVE", spec: "Blockchain" },
+    { id: "proj-104", name: "Student Resource Allocator", type: "SERVICE", sponsor: "Municipal Corp.", tech: "Web App", mentor: "Prof. Sandeep Verma", membersCount: 3, completionRate: 100, qualityRating: 4.9, status: "COMPLETED", spec: "Data Science" },
+    { id: "proj-105", name: "Deep Learning Medical Imaging Bot", type: "RESEARCH_INNOVATION", sponsor: "MedTech India", tech: "Deep Learning", mentor: "Dr. Priya Patel", membersCount: 4, completionRate: 85, qualityRating: 4.2, status: "REVIEW_REQUIRED", spec: "AI / ML" },
+    { id: "proj-106", name: "Secure Multi-Auth Gateway", type: "PRODUCT", sponsor: "Self-Sponsored", tech: "Python", mentor: "Dr. Rajesh Gupta", membersCount: 4, completionRate: 60, qualityRating: 4.1, status: "ACTIVE", spec: "Software Eng" },
+    { id: "proj-107", name: "IoT Smart Home Grid", type: "PRODUCT", sponsor: "Eco-Labs", tech: "IoT", mentor: "Dr. Priya Patel", membersCount: 3, completionRate: 45, qualityRating: 4.0, status: "ACTIVE", spec: "IoT & Embedded" },
+    { id: "proj-109", name: "Decentralized Identity Vault", type: "PRODUCT", sponsor: "SecureCorp", tech: "Cryptography", mentor: "Dr. Priya Patel", membersCount: 4, completionRate: 40, qualityRating: 4.3, status: "ACTIVE", spec: "Cybersecurity" },
+    { id: "proj-110", name: "Containerized Microservices Mesh", type: "PRODUCT", sponsor: "Infosys Labs", tech: "Kubernetes", mentor: "Prof. Sandeep Verma", membersCount: 5, completionRate: 70, qualityRating: 4.6, status: "ACTIVE", spec: "Cloud & DevOps" },
+    { id: "proj-111", name: "Next-Gen EdTech Portal", type: "PRODUCT", sponsor: "E-Learn Initiative", tech: "Next.js", mentor: "Prof. Sandeep Verma", membersCount: 6, completionRate: 90, qualityRating: 4.7, status: "ACTIVE", spec: "Full-Stack Dev" },
+    { id: "proj-112", name: "Smart Water Quality Sentinel", type: "PRODUCT", sponsor: "National Water Board", tech: "Hardware", mentor: "Dr. Amit Sharma", membersCount: 3, completionRate: 80, qualityRating: 4.4, status: "ACTIVE", spec: "IoT & Embedded" },
+    { id: "proj-113", name: "Zero-Trust Threat Predictor", type: "RESEARCH_INNOVATION", sponsor: "DefendTech", tech: "AI", mentor: "Dr. Amit Sharma", membersCount: 4, completionRate: 55, qualityRating: 4.2, status: "ACTIVE", spec: "Cybersecurity" },
   ]);
 
   const filteredProjects = projects.filter((project) => {
@@ -253,11 +262,12 @@ export const ProjectsList: React.FC = () => {
     const matchesSponsor = filterSponsor === "All"
       ? true
       : filterSponsor === "external"
-      ? project.sponsor !== "Self-Sponsored"
-      : project.sponsor === filterSponsor;
+        ? project.sponsor !== "Self-Sponsored"
+        : project.sponsor === filterSponsor;
     const matchesTech = filterTech === "All" || project.tech === filterTech;
     const matchesStatus = filterStatus === "All" || project.status === filterStatus;
-    return matchesSearch && matchesSponsor && matchesTech && matchesStatus;
+    const matchesSpec = filterSpec === "All" || project.spec === filterSpec;
+    return matchesSearch && matchesSponsor && matchesTech && matchesStatus && matchesSpec;
   });
 
   const getStatusBadge = (status: string) => {
@@ -285,7 +295,7 @@ export const ProjectsList: React.FC = () => {
   return (
     <PageTransition>
       <div className="space-y-6">
-        
+
         {/* Controls Bar (NO Page Header Row, moved Directly to the top) */}
         <div className="bg-white border border-pbl-sand-border/40 p-4 rounded-2xl shadow-sm flex flex-col md:flex-row gap-4 justify-between items-center">
           <div className="relative w-full md:max-w-xs">
@@ -303,7 +313,7 @@ export const ProjectsList: React.FC = () => {
               <Filter className="w-3.5 h-3.5 text-pbl-sand-dark" />
               <span className="text-[10px] font-bold text-pbl-sand-dark uppercase tracking-wider">Filter</span>
             </div>
-            
+
             {/* Industry Sponsor Filter */}
             <select value={filterSponsor} onChange={(e) => setFilterSponsor(e.target.value)} className="bg-white border border-pbl-sand-border text-xs font-semibold px-3 py-1.5 rounded-xl text-pbl-green-dark focus:outline-none">
               <option value="All">All Sponsors</option>
@@ -315,6 +325,19 @@ export const ProjectsList: React.FC = () => {
               <option value="Self-Sponsored">Self-Sponsored</option>
             </select>
 
+            {/* Specialization Filter */}
+            <select value={filterSpec} onChange={(e) => setFilterSpec(e.target.value)} className="bg-white border border-pbl-sand-border text-xs font-semibold px-3 py-1.5 rounded-xl text-pbl-green-dark focus:outline-none">
+              <option value="All">All Specializations</option>
+              <option value="AI / ML">AI / ML</option>
+              <option value="Software Eng">Software Eng</option>
+              <option value="Blockchain">Blockchain</option>
+              <option value="Cybersecurity">Cybersecurity</option>
+              <option value="Cloud & DevOps">Cloud & DevOps</option>
+              <option value="IoT & Embedded">IoT & Embedded</option>
+              <option value="Full-Stack Dev">Full-Stack Dev</option>
+              <option value="Data Science">Data Science</option>
+            </select>
+
             {/* Technology Filter */}
             <select value={filterTech} onChange={(e) => setFilterTech(e.target.value)} className="bg-white border border-pbl-sand-border text-xs font-semibold px-3 py-1.5 rounded-xl text-pbl-green-dark focus:outline-none">
               <option value="All">All Technologies</option>
@@ -323,6 +346,11 @@ export const ProjectsList: React.FC = () => {
               <option value="Deep Learning">Deep Learning</option>
               <option value="Python">Python</option>
               <option value="Web App">Web App</option>
+              <option value="Kubernetes">Kubernetes</option>
+              <option value="Next.js">Next.js</option>
+              <option value="Hardware">Hardware</option>
+              <option value="Cryptography">Cryptography</option>
+              <option value="AI">AI</option>
             </select>
 
             <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="bg-white border border-pbl-sand-border text-xs font-semibold px-3 py-1.5 rounded-xl text-pbl-green-dark focus:outline-none">
@@ -364,7 +392,7 @@ export const ProjectsList: React.FC = () => {
                   <span className={`text-[8px] font-extrabold px-2 py-0.5 rounded-md ${getStatusBadge(project.status)}`}>{project.status}</span>
                 </div>
                 <h3 className="text-sm font-extrabold text-pbl-green-dark leading-snug">{project.name}</h3>
-                
+
                 <div className="flex flex-col space-y-1.5 pt-1.5">
                   <div className="flex items-center space-x-2 text-[10px] text-pbl-sand-dark font-semibold">
                     <Building className="w-3.5 h-3.5" />
@@ -374,6 +402,12 @@ export const ProjectsList: React.FC = () => {
                     <Cpu className="w-3.5 h-3.5" />
                     <span>Technology: {project.tech}</span>
                   </div>
+                  {project.spec && (
+                    <div className="flex items-center space-x-2 text-[10px] text-pbl-sand-dark font-semibold">
+                      <Cpu className="w-3.5 h-3.5" style={{ color: "#C66B3D" }} />
+                      <span>Specialization: {project.spec}</span>
+                    </div>
+                  )}
                 </div>
               </div>
 

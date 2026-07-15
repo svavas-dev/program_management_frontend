@@ -1,6 +1,7 @@
 // @/components/Layout/layout.tsx
 
 import React from "react";
+import { useLocation } from "react-router-dom";
 import Sidebar from "@/components/Layout/sidebar";
 import Header from "@/components/Layout/header";
 
@@ -9,8 +10,15 @@ interface LayoutProps {
 }
 
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
+  const location = useLocation();
+  const isSuperAdminRoute = location.pathname.startsWith("/super-admin");
+
+  if (isSuperAdminRoute) {
+    return <>{children}</>;
+  }
+
   return (
-    <div className="min-h-screen bg-[#F9FAFB] text-pbl-green-dark">
+    <div className="min-h-screen bg-[#FAF7F5] text-pbl-green-dark">
       <div className="flex min-h-screen relative overflow-x-hidden">
         {/* Desktop Sidebar (Fixed left, width 80px / w-20) */}
         <div className="hidden xl:block fixed h-screen z-30 w-20">

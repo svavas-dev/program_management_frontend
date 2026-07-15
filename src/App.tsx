@@ -17,6 +17,7 @@ const AchievementsList = lazy(() => import("@/pages/Achievements/achievementsLis
 const ProfilePage = lazy(() => import("@/pages/Profile/profilePage"));
 const SettingsPage = lazy(() => import("@/pages/Settings/settingsPage"));
 const NotificationsPage = lazy(() => import("@/pages/Notifications/notificationsPage"));
+const SuperAdminDashboard = lazy(() => import("@/pages/SuperAdmin/superAdminDashboard"));
 
 const PageLoader = () => (
   <div className="flex items-center justify-center min-h-[400px]">
@@ -41,6 +42,7 @@ export const App: React.FC = () => {
             <Route path={routes.profile} element={<ProfilePage />} />
             <Route path={routes.settings} element={<SettingsPage />} />
             <Route path={routes.notifications} element={<NotificationsPage />} />
+            <Route path={routes.superAdmin} element={<SuperAdminDashboard />} />
             <Route path="*" element={<OverviewDashboard />} />
           </Routes>
         </Suspense>
