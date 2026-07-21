@@ -6,28 +6,19 @@ import {
   Shield,
   Mail,
   Lock,
-  UserPlus,
   LogOut,
-  Send,
   RefreshCw,
-  UserX,
-  Search,
   CheckCircle,
   Clock,
   AlertTriangle,
   ArrowRight,
+  FileText,
 } from "lucide-react";
 import logoImg from "@/assets/Sthitih_Logo.png";
+import { getAllRequests, getInvoiceByRequestId, approveEnterpriseRequest, rejectEnterpriseRequest } from "../../services/enterpriseRequest.service";
+import { getPaymentByInvoiceId } from "../../services/payment.service";
 
-// Types for invitations
-interface Invite {
-  id: string;
-  name: string;
-  email: string;
-  department: string;
-  sentDate: string;
-  status: "PENDING" | "ACCEPTED" | "REVOKED";
-}
+
 
 // Types for toast notifications
 interface Toast {
@@ -35,6 +26,415 @@ interface Toast {
   message: string;
   type: "success" | "error" | "info";
 }
+
+const EnterpriseQuotesView: React.FC = () => {
+  const [requests, setRequests] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedRequest, setSelectedRequest] = useState<any>(null);
+
+  const [actionModal, setActionModal] = useState<'none' | 'approve' | 'reject' | 'success'>('none');
+  const [rejectRemarks, setRejectRemarks] = useState('');
+  const [actionLoading, setActionLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await getAllRequests();
+        const reqs = res.data || [];
+
+        const enrichedReqs = await Promise.all(
+          reqs.map(async (req: any) => {
+            let invoice = null;
+            let payment = null;
+
+            if (req.status !== "DRAFT" && req.status !== "SUBMITTED" && req.status !== "APPROVED") {
+              try {
+                const invRes = await getInvoiceByRequestId(req.id);
+                invoice = invRes.data;
+                if (invoice) {
+                  try {
+                    const payRes = await getPaymentByInvoiceId(invoice.id);
+                    payment = payRes.data;
+                  } catch (e) { }
+                }
+              } catch (e) { }
+            }
+            return { ...req, invoice, payment };
+          })
+        );
+
+        setRequests(enrichedReqs);
+      } catch (err) {
+        console.error("Failed to fetch", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (actionModal !== 'none' && actionModal !== 'success') {
+          setActionModal('none');
+        } else if (actionModal === 'none' && selectedRequest) {
+          setSelectedRequest(null);
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [actionModal, selectedRequest]);
+
+  const handleConfirmApprove = async () => {
+    if (!selectedRequest) return;
+    setActionLoading(true);
+    try {
+      await approveEnterpriseRequest(selectedRequest.id);
+      // Update local state to show APPROVED
+      setRequests((prev) =>
+        prev.map(r => r.id === selectedRequest.id ? { ...r, status: "APPROVED" } : r)
+      );
+      setSelectedRequest((prev: any) =>
+        prev ? { ...prev, status: "APPROVED" } : prev
+      );
+      setActionModal('success');
+    } catch (err: any) {
+      console.error(err);
+      alert("Failed to approve request: " + (err.response?.data?.message || err.message));
+      setActionModal('none');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleReject = async () => {
+    if (!selectedRequest || !rejectRemarks.trim()) return;
+    setActionLoading(true);
+    try {
+      await rejectEnterpriseRequest(selectedRequest.id, rejectRemarks);
+      // Update local state to show REJECTED
+      setRequests((prev) =>
+        prev.map(r => r.id === selectedRequest.id ? { ...r, status: "REJECTED" } : r)
+      );
+      setSelectedRequest((prev: any) =>
+        prev ? { ...prev, status: "REJECTED" } : prev
+      );
+      setActionModal('success');
+    } catch (err: any) {
+      console.error(err);
+      alert("Failed to reject request: " + (err.response?.data?.message || err.message));
+      setActionModal('none');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="bg-white border border-pbl-sand-border/40 rounded-2xl p-6 shadow-sm">
+        <h3 className="text-lg font-bold text-pbl-green-dark uppercase tracking-wider mb-4">Enterprise Quotes & Payments</h3>
+        {loading ? (
+          <div className="flex justify-center p-8"><RefreshCw className="w-8 h-8 animate-spin text-pbl-green-medium" /></div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            {requests.map((r) => (
+              <motion.div
+                key={r.id}
+                whileHover={{ scale: 1.02 }}
+                onClick={() => setSelectedRequest(r)}
+                className="p-5 border border-pbl-sand-border/60 rounded-2xl cursor-pointer hover:shadow-lg transition-all bg-[#FAF7F5] hover:bg-white flex flex-col justify-between h-full group"
+              >
+                <div>
+                  <div className="flex justify-between items-start mb-3">
+                    <h4 className="font-black text-pbl-green-dark text-lg truncate pr-2 group-hover:text-pbl-green-main transition-colors">{r.organizationName}</h4>
+                    <span className="inline-block px-2.5 py-1 rounded-lg text-[9px] font-extrabold border bg-white border-pbl-sand-border shadow-sm text-pbl-green-dark shrink-0">
+                      {r.status === 'APPROVED' ? 'APPROVED' : (r.payment ? r.payment.status : r.status)}
+                    </span>
+                  </div>
+                  <p className="text-xs text-pbl-sand-dark font-bold mb-1 flex items-center gap-1.5"><Mail className="w-3 h-3" /> {r.moderatorEmail}</p>
+                  <p className="text-xs font-bold text-pbl-green-medium flex items-center gap-1.5"><Clock className="w-3 h-3" /> {r.billingCycle} - {r.contractDuration}M Plan</p>
+                </div>
+
+                <div className="mt-5 pt-4 border-t border-pbl-sand-border/50 flex justify-between items-end bg-white -mx-5 -mb-5 p-5 rounded-b-2xl border-x-0 border-b-0">
+                  <div>
+                    <p className="text-[9px] text-pbl-sand-dark font-extrabold uppercase tracking-widest mb-0.5">Invoice Total</p>
+                    <p className="font-black text-lg text-pbl-green-dark leading-none">
+                      {r.invoice ? `₹${r.invoice.grandTotal}` : "-"}
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+            {requests.length === 0 && (
+              <div className="col-span-full py-12 text-center text-sm font-bold text-pbl-sand-dark bg-[#FAF7F5] rounded-2xl border border-dashed border-pbl-sand-border">
+                No enterprise requests found in the system.
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <AnimatePresence>
+        {selectedRequest && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedRequest(null)}
+              className="fixed inset-0 bg-pbl-green-dark/60 backdrop-blur-md"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-[#FAF7F5] rounded-3xl shadow-2xl p-6 sm:p-8 border border-white/20 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            >
+              <div className="mb-6 pb-6 border-b border-pbl-sand-border/50 flex justify-between items-start">
+                <div>
+                  <div className="inline-flex items-center gap-2 mb-3">
+                    <span className="px-3 py-1 bg-pbl-green-main text-white text-xs font-black uppercase tracking-wider rounded-lg">
+                      {selectedRequest.status === 'APPROVED' ? 'APPROVED' : (selectedRequest.payment ? selectedRequest.payment.status : selectedRequest.status)}
+                    </span>
+                    <span className="text-xs font-bold text-pbl-sand-dark">
+                      REQ: {selectedRequest.requestNumber}
+                    </span>
+                  </div>
+                  <h2 className="text-3xl font-black text-pbl-green-dark">{selectedRequest.organizationName}</h2>
+                  <p className="text-sm font-semibold text-pbl-green-medium mt-1 uppercase tracking-wider">{selectedRequest.organizationType}</p>
+                </div>
+
+                {selectedRequest.payment?.status === "UNDER_VERIFICATION" && (
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => setActionModal('reject')}
+                      className="px-6 py-3 bg-white text-red-600 border border-red-200 rounded-xl font-bold text-sm shadow-sm hover:bg-red-50 transition-colors"
+                    >
+                      Reject
+                    </button>
+                    <button
+                      onClick={() => setActionModal('approve')}
+                      className="px-6 py-3 bg-pbl-green-main text-white rounded-xl font-bold text-sm shadow-md hover:bg-pbl-green-dark transition-colors"
+                    >
+                      Approve & Provision
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Organization Details */}
+                <div className="bg-white p-5 rounded-2xl border border-pbl-sand-border shadow-sm">
+                  <h4 className="text-xs font-black text-pbl-sand-dark uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <Shield className="w-4 h-4" /> Org Details
+                  </h4>
+                  <div className="space-y-3 text-sm">
+                    <div><span className="font-semibold text-pbl-sand-dark">Reg. Number:</span> <span className="font-bold text-pbl-green-dark">{selectedRequest.registrationNumber || "N/A"}</span></div>
+                    <div><span className="font-semibold text-pbl-sand-dark">GST Number:</span> <span className="font-bold text-pbl-green-dark">{selectedRequest.gstNumber || "N/A"}</span></div>
+                    <div><span className="font-semibold text-pbl-sand-dark">Country:</span> <span className="font-bold text-pbl-green-dark">{selectedRequest.country}</span></div>
+                    <div><span className="font-semibold text-pbl-sand-dark">State / City:</span> <span className="font-bold text-pbl-green-dark">{selectedRequest.state}, {selectedRequest.city}</span></div>
+                    <div><span className="font-semibold text-pbl-sand-dark">Timezone:</span> <span className="font-bold text-pbl-green-dark">{selectedRequest.timezone}</span></div>
+                    <div>
+                      <span className="font-semibold text-pbl-sand-dark block mb-1">Billing Address:</span>
+                      <div className="p-3 bg-[#FAF7F5] rounded-xl text-xs font-semibold text-pbl-green-dark border border-pbl-sand-border/50">
+                        {selectedRequest.billingAddress}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Contact & Commercials */}
+                <div className="space-y-6">
+                  <div className="bg-white p-5 rounded-2xl border border-pbl-sand-border shadow-sm">
+                    <h4 className="text-xs font-black text-pbl-sand-dark uppercase tracking-widest mb-4 flex items-center gap-2">
+                      <Mail className="w-4 h-4" /> Primary Contact
+                    </h4>
+                    <div className="space-y-3 text-sm">
+                      <div><span className="font-semibold text-pbl-sand-dark">Name:</span> <span className="font-bold text-pbl-green-dark">{selectedRequest.moderatorName}</span></div>
+                      <div><span className="font-semibold text-pbl-sand-dark">Email:</span> <span className="font-bold text-pbl-green-dark">{selectedRequest.moderatorEmail}</span></div>
+                      <div><span className="font-semibold text-pbl-sand-dark">Phone:</span> <span className="font-bold text-pbl-green-dark">{selectedRequest.moderatorPhone}</span></div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white p-5 rounded-2xl border border-pbl-sand-border shadow-sm">
+                    <h4 className="text-xs font-black text-pbl-sand-dark uppercase tracking-widest mb-4 flex items-center gap-2">
+                      <FileText className="w-4 h-4" /> Commercial Plan
+                    </h4>
+                    <div className="space-y-3 text-sm">
+                      <div><span className="font-semibold text-pbl-sand-dark">Billing Cycle:</span> <span className="font-bold text-pbl-green-dark">{selectedRequest.billingCycle}</span></div>
+                      <div><span className="font-semibold text-pbl-sand-dark">Duration:</span> <span className="font-bold text-pbl-green-dark">{selectedRequest.contractDuration} Months</span></div>
+                      <div><span className="font-semibold text-pbl-sand-dark">Seats:</span> <span className="font-bold text-pbl-green-dark">{selectedRequest.estimatedSeatCount} Estimated</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Invoicing and Payment Status */}
+                <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Invoice Box */}
+                  <div className="bg-pbl-green-dark p-6 rounded-2xl border border-pbl-green-main/30 text-white shadow-xl relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-4 opacity-10">
+                      <FileText className="w-24 h-24" />
+                    </div>
+                    <h4 className="text-xs font-black text-pbl-green-main uppercase tracking-widest mb-4 relative z-10">
+                      Invoice Details
+                    </h4>
+                    {selectedRequest.invoice ? (
+                      <div className="space-y-3 text-sm relative z-10">
+                        <div><span className="font-semibold text-pbl-sand-dark/80">Invoice #:</span> <span className="font-bold text-white">{selectedRequest.invoice.invoiceNumber}</span></div>
+                        <div><span className="font-semibold text-pbl-sand-dark/80">Date:</span> <span className="font-bold text-white">{new Date(selectedRequest.invoice.invoiceDate).toLocaleDateString()}</span></div>
+                        <div><span className="font-semibold text-pbl-sand-dark/80">Due:</span> <span className="font-bold text-pbl-danger-main">{new Date(selectedRequest.invoice.dueDate).toLocaleDateString()}</span></div>
+                        <div><span className="font-semibold text-pbl-sand-dark/80">Status:</span> <span className="font-bold text-white">{selectedRequest.invoice.status}</span></div>
+                        <div className="pt-4 mt-2 border-t border-white/10 flex justify-between items-end">
+                          <span className="font-bold text-pbl-sand-dark">Grand Total:</span>
+                          <span className="text-3xl font-black text-pbl-green-main leading-none">
+                            ₹{selectedRequest.invoice.grandTotal}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="py-8 text-center text-sm font-bold text-white/50 relative z-10">
+                        No invoice has been generated for this request yet.
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Payment Box */}
+                  <div className="bg-white p-6 rounded-2xl border border-pbl-sand-border shadow-sm">
+                    <h4 className="text-xs font-black text-pbl-sand-dark uppercase tracking-widest mb-4">
+                      Payment Verification
+                    </h4>
+                    {selectedRequest.payment ? (
+                      <div className="space-y-3 text-sm">
+                        <div><span className="font-semibold text-pbl-sand-dark">Payment ID:</span> <span className="font-bold text-pbl-green-dark">{selectedRequest.payment.id}</span></div>
+                        <div><span className="font-semibold text-pbl-sand-dark">Method:</span> <span className="font-bold text-pbl-green-dark">{selectedRequest.payment.paymentMethod}</span></div>
+                        <div><span className="font-semibold text-pbl-sand-dark">Reference:</span> <span className="font-bold text-pbl-green-dark">{selectedRequest.payment.transactionReference}</span></div>
+                        <div><span className="font-semibold text-pbl-sand-dark">Status:</span>
+                          <span className={`ml-2 inline-block px-2.5 py-1 rounded-lg text-[9px] font-black border uppercase tracking-wider ${selectedRequest.payment.status === "VERIFIED"
+                              ? "bg-pbl-green-light border-pbl-green-main/30 text-pbl-green-dark"
+                              : "bg-[#FDF6E9] border-pbl-green-medium/25 text-pbl-green-medium"
+                            }`}>
+                            {selectedRequest.payment.status}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="py-8 text-center text-sm font-bold text-pbl-sand-dark bg-[#FAF7F5] rounded-xl border border-dashed border-pbl-sand-border h-full flex items-center justify-center">
+                        <div>
+                          <Clock className="w-8 h-8 text-pbl-sand-dark/50 mx-auto mb-2" />
+                          <p>No payment submitted yet.</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* ACTION MODAL OVERLAY */}
+      <AnimatePresence>
+        {actionModal !== 'none' && (
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => actionModal !== 'success' && setActionModal('none')}
+              className="absolute inset-0 bg-pbl-green-dark/40 backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 10 }}
+              className="relative bg-white rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-pbl-sand-border"
+            >
+              {actionModal === 'approve' && (
+                <div className="text-center">
+                  <CheckCircle className="w-16 h-16 text-pbl-green-main mx-auto mb-4" />
+                  <h3 className="text-xl font-black text-pbl-green-dark mb-2">Confirm Approval</h3>
+                  <p className="text-sm text-pbl-sand-dark mb-6">
+                    Are you sure you want to approve this request? This will automatically provision the organization and coordinator accounts.
+                  </p>
+                  <div className="flex gap-3 justify-center">
+                    <button
+                      onClick={() => setActionModal('none')}
+                      disabled={actionLoading}
+                      className="px-5 py-2.5 rounded-xl font-bold text-sm text-pbl-sand-dark bg-[#FAF7F5] border border-pbl-sand-border hover:bg-pbl-sand-border disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleConfirmApprove}
+                      disabled={actionLoading}
+                      className="px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-pbl-green-main hover:bg-pbl-green-dark disabled:opacity-50 flex items-center gap-2"
+                    >
+                      {actionLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : null}
+                      Yes, Approve
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {actionModal === 'reject' && (
+                <div>
+                  <h3 className="text-xl font-black text-pbl-green-dark mb-2">Reject Request</h3>
+                  <p className="text-sm text-pbl-sand-dark mb-4">Please provide a reason for rejecting this request.</p>
+                  <textarea
+                    value={rejectRemarks}
+                    onChange={(e) => setRejectRemarks(e.target.value)}
+                    placeholder="Enter rejection remarks..."
+                    className="w-full p-3 rounded-xl border border-pbl-sand-border/50 bg-[#FAF7F5] focus:outline-none focus:ring-2 focus:ring-pbl-green-main/30 mb-6 text-sm resize-none h-32"
+                  />
+                  <div className="flex gap-3 justify-end">
+                    <button
+                      onClick={() => setActionModal('none')}
+                      disabled={actionLoading}
+                      className="px-5 py-2.5 rounded-xl font-bold text-sm text-pbl-sand-dark bg-[#FAF7F5] border border-pbl-sand-border hover:bg-pbl-sand-border disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleReject}
+                      disabled={actionLoading || !rejectRemarks.trim()}
+                      className="px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 flex items-center gap-2"
+                    >
+                      {actionLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : null}
+                      Submit Rejection
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {actionModal === 'success' && (
+                <div className="text-center">
+                  <div className="w-16 h-16 bg-pbl-green-light rounded-full flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle className="w-8 h-8 text-pbl-green-main" />
+                  </div>
+                  <h3 className="text-xl font-black text-pbl-green-dark mb-2">Success!</h3>
+                  <p className="text-sm text-pbl-sand-dark mb-6">The enterprise request has been processed successfully.</p>
+                  <button
+                    onClick={() => {
+                      setActionModal('none');
+                      setSelectedRequest(null);
+                    }}
+                    className="w-full px-5 py-3 rounded-xl font-bold text-sm text-white bg-pbl-green-main hover:bg-pbl-green-dark"
+                  >
+                    Done
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+};
 
 export const SuperAdminDashboard: React.FC = () => {
   // Authentication state (persisted in localStorage for convenience)
@@ -48,75 +448,8 @@ export const SuperAdminDashboard: React.FC = () => {
   const [loginError, setLoginError] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
 
-  // Invite form state
-  const [inviteName, setInviteName] = useState("");
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteDept, setInviteDept] = useState("Computer Science & Engineering");
-  const [formError, setFormError] = useState("");
-  const [sendingInvite, setSendingInvite] = useState(false);
-
-  // Filter and Search states
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"ALL" | "PENDING" | "ACCEPTED" | "REVOKED">("ALL");
-
   // Toasts state
   const [toasts, setToasts] = useState<Toast[]>([]);
-
-  // Pre-seeded invitation database state
-  const [invites, setInvites] = useState<Invite[]>(() => {
-    const saved = localStorage.getItem("superAdmin_invites");
-    if (saved) return JSON.parse(saved);
-    return [
-      {
-        id: "inv-001",
-        name: "Dr. Rajesh Sharma",
-        email: "r.sharma@sthiti.edu",
-        department: "Computer Science & Engineering",
-        sentDate: "2026-07-10",
-        status: "ACCEPTED",
-      },
-      {
-        id: "inv-002",
-        name: "Dr. Priya Patel",
-        email: "p.patel@sthiti.edu",
-        department: "Information Technology",
-        sentDate: "2026-07-14",
-        status: "PENDING",
-      },
-      {
-        id: "inv-003",
-        name: "Dr. Sandeep Verma",
-        email: "s.verma@sthiti.edu",
-        department: "Mechanical Engineering",
-        sentDate: "2026-07-08",
-        status: "ACCEPTED",
-      },
-      {
-        id: "inv-004",
-        name: "Dr. Amit Sharma",
-        email: "a.sharma@sthiti.edu",
-        department: "Electronics & Communication Engineering",
-        sentDate: "2026-07-15",
-        status: "PENDING",
-      },
-      {
-        id: "inv-005",
-        name: "Dr. Rajesh Gupta",
-        email: "r.gupta@sthiti.edu",
-        department: "Electrical Engineering",
-        sentDate: "2026-07-01",
-        status: "REVOKED",
-      },
-    ];
-  });
-
-  // Action loading states (to show spinner on specific rows)
-  const [actionLoading, setActionLoading] = useState<Record<string, "resend" | "revoke" | null>>({});
-
-  // Sync invites with localStorage
-  useEffect(() => {
-    localStorage.setItem("superAdmin_invites", JSON.stringify(invites));
-  }, [invites]);
 
   // Toast helper function
   const showToast = (message: string, type: "success" | "error" | "info" = "success") => {
@@ -160,98 +493,7 @@ export const SuperAdminDashboard: React.FC = () => {
     showToast("Logged out of Super Admin Portal.", "info");
   };
 
-  // Handle Sending New Invite
-  const handleSendInvite = (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormError("");
 
-    if (!inviteName.trim() || !inviteEmail.trim()) {
-      setFormError("All fields are required.");
-      return;
-    }
-
-    // Simple Email Regex validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(inviteEmail)) {
-      setFormError("Please enter a valid email address.");
-      return;
-    }
-
-    // Check if email already invited
-    if (invites.some((inv) => inv.email.toLowerCase() === inviteEmail.toLowerCase() && inv.status !== "REVOKED")) {
-      setFormError("A Dean with this email is already invited / active.");
-      return;
-    }
-
-    setSendingInvite(true);
-
-    setTimeout(() => {
-      const newInvite: Invite = {
-        id: `inv-${Date.now()}`,
-        name: inviteName.trim(),
-        email: inviteEmail.trim().toLowerCase(),
-        department: inviteDept,
-        sentDate: new Date().toISOString().split("T")[0],
-        status: "PENDING",
-      };
-
-      setInvites((prev) => [newInvite, ...prev]);
-      showToast(`Invitation sent to ${inviteName}!`, "success");
-
-      // Reset form
-      setInviteName("");
-      setInviteEmail("");
-      setSendingInvite(false);
-    }, 1200);
-  };
-
-  // Handle Resending Invite
-  const handleResend = (inviteId: string, email: string) => {
-    setActionLoading((prev) => ({ ...prev, [inviteId]: "resend" }));
-
-    setTimeout(() => {
-      // Update date sent
-      setInvites((prev) =>
-        prev.map((inv) =>
-          inv.id === inviteId
-            ? { ...inv, sentDate: new Date().toISOString().split("T")[0], status: "PENDING" }
-            : inv
-        )
-      );
-      showToast(`Invitation email re-sent to ${email}.`, "success");
-      setActionLoading((prev) => ({ ...prev, [inviteId]: null }));
-    }, 1000);
-  };
-
-  // Handle Revoking Invite
-  const handleRevoke = (inviteId: string, name: string) => {
-    setActionLoading((prev) => ({ ...prev, [inviteId]: "revoke" }));
-
-    setTimeout(() => {
-      setInvites((prev) =>
-        prev.map((inv) => (inv.id === inviteId ? { ...inv, status: "REVOKED" } : inv))
-      );
-      showToast(`Invitation for ${name} revoked.`, "info");
-      setActionLoading((prev) => ({ ...prev, [inviteId]: null }));
-    }, 1000);
-  };
-
-  // Filter and search logic
-  const filteredInvites = invites.filter((inv) => {
-    const matchesSearch =
-      inv.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      inv.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      inv.department.toLowerCase().includes(searchQuery.toLowerCase());
-
-    const matchesStatus = statusFilter === "ALL" ? true : inv.status === statusFilter;
-
-    return matchesSearch && matchesStatus;
-  });
-
-  // Calculate counters
-  const totalInvites = invites.length;
-  const pendingCount = invites.filter((i) => i.status === "PENDING").length;
-  const acceptedCount = invites.filter((i) => i.status === "ACCEPTED").length;
 
   return (
     <div className="min-h-screen bg-[#FAF7F5] font-sans antialiased text-pbl-green-dark">
@@ -264,13 +506,12 @@ export const SuperAdminDashboard: React.FC = () => {
               initial={{ opacity: 0, y: -20, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.15 } }}
-              className={`p-4 rounded-xl shadow-lg border text-sm font-bold flex items-center gap-3 backdrop-blur-md pointer-events-auto ${
-                toast.type === "success"
+              className={`p-4 rounded-xl shadow-lg border text-sm font-bold flex items-center gap-3 backdrop-blur-md pointer-events-auto ${toast.type === "success"
                   ? "bg-pbl-green-light border-pbl-green-main/30 text-pbl-green-dark"
                   : toast.type === "error"
-                  ? "bg-pbl-danger-bg border-pbl-danger-main/30 text-pbl-danger-main"
-                  : "bg-pbl-sand-light border-pbl-sand-border text-pbl-green-medium"
-              }`}
+                    ? "bg-pbl-danger-bg border-pbl-danger-main/30 text-pbl-danger-main"
+                    : "bg-pbl-sand-light border-pbl-sand-border text-pbl-green-medium"
+                }`}
             >
               {toast.type === "success" && <CheckCircle className="w-5 h-5 text-pbl-green-medium flex-shrink-0" />}
               {toast.type === "error" && <AlertTriangle className="w-5 h-5 text-pbl-danger-main flex-shrink-0" />}
@@ -401,12 +642,15 @@ export const SuperAdminDashboard: React.FC = () => {
 
             {/* Nav */}
             <nav className="flex-1 flex flex-col items-center pt-8 space-y-5 w-full">
-              <div className="relative group flex items-center justify-center w-full">
-                <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-pbl-green-main text-white shadow-md shadow-pbl-green-main/30 border-l-2 border-pbl-green-medium">
-                  <UserPlus className="w-5.5 h-5.5" />
+
+              <div
+                className="relative group flex items-center justify-center w-full"
+              >
+                <div className="flex items-center justify-center w-12 h-12 rounded-xl text-white shadow-md transition-all duration-200 bg-pbl-green-main shadow-pbl-green-main/30 border-l-2 border-pbl-green-medium">
+                  <FileText className="w-5.5 h-5.5" />
                 </div>
                 <div className="absolute left-20 bg-pbl-green-dark border border-pbl-green-main/30 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-xl opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-250 pointer-events-none whitespace-nowrap z-50">
-                  Deans & Invites
+                  Enterprise Quotes
                 </div>
               </div>
             </nav>
@@ -459,273 +703,8 @@ export const SuperAdminDashboard: React.FC = () => {
           {/* Main Dashboard Area */}
           <div className="flex-grow min-w-0 min-h-screen w-full pt-16 ml-20 bg-[#FAF7F5]">
             <main className="p-6 max-w-[1600px] mx-auto space-y-6">
-              
-              {/* Overview Analytics Counters */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {[
-                  { label: "Total Invitations", count: totalInvites, desc: "Invites issued to potential Deans", color: "border-pbl-sand-border/45" },
-                  { label: "Pending Activation", count: pendingCount, desc: "Dean logins awaiting registration", color: "border-pbl-green-medium/20 text-pbl-green-medium" },
-                  { label: "Accepted Profiles", count: acceptedCount, desc: "Deans active in the program panel", color: "border-pbl-green-main/20 text-pbl-green-main" },
-                ].map((stat, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.05 }}
-                    className="bg-white border p-5 rounded-2xl shadow-sm flex flex-col justify-between"
-                  >
-                    <div>
-                      <span className="text-xs font-bold text-pbl-sand-dark uppercase tracking-wider block">
-                        {stat.label}
-                      </span>
-                      <span className="text-3xl font-extrabold mt-1 block">{stat.count}</span>
-                    </div>
-                    <p className="text-xs text-pbl-sand-dark font-medium mt-3 border-t border-pbl-sand-border/20 pt-2">
-                      {stat.desc}
-                    </p>
-                  </motion.div>
-                ))}
-              </div>
 
-              {/* Action and Table Layout Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                
-                {/* Send Invite Form - Left Side */}
-                <motion.div
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15 }}
-                  className="bg-white border border-pbl-sand-border/40 rounded-2xl p-6 shadow-sm lg:col-span-4 space-y-5"
-                >
-                  <div>
-                    <h3 className="text-sm font-bold text-pbl-green-dark uppercase tracking-wider">
-                      Invite Dean
-                    </h3>
-                    <p className="text-xs text-pbl-sand-dark font-semibold mt-0.5">
-                      Issue secure panel invitation to a department/school Dean
-                    </p>
-                  </div>
-
-                  <form onSubmit={handleSendInvite} className="space-y-4">
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-pbl-sand-dark uppercase tracking-wider block">
-                        Full Name
-                      </label>
-                      <input
-                        type="text"
-                        value={inviteName}
-                        onChange={(e) => setInviteName(e.target.value)}
-                        placeholder="Dr. Samantha Jones"
-                        className="w-full px-3.5 py-2.5 bg-pbl-sand-bg/40 border border-pbl-sand-border rounded-xl text-sm font-semibold text-pbl-green-dark placeholder-pbl-sand-dark/40 focus:outline-none focus:ring-1 focus:ring-pbl-green-main focus:bg-white transition-all"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-pbl-sand-dark uppercase tracking-wider block">
-                        Email Address
-                      </label>
-                      <input
-                        type="text"
-                        value={inviteEmail}
-                        onChange={(e) => setInviteEmail(e.target.value)}
-                        placeholder="s.jones@sthiti.edu"
-                        className="w-full px-3.5 py-2.5 bg-pbl-sand-bg/40 border border-pbl-sand-border rounded-xl text-sm font-semibold text-pbl-green-dark placeholder-pbl-sand-dark/40 focus:outline-none focus:ring-1 focus:ring-pbl-green-main focus:bg-white transition-all"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-pbl-sand-dark uppercase tracking-wider block">
-                        Academic Department
-                      </label>
-                      <select
-                        value={inviteDept}
-                        onChange={(e) => setInviteDept(e.target.value)}
-                        className="w-full px-3.5 py-2.5 bg-pbl-sand-bg/40 border border-pbl-sand-border rounded-xl text-sm font-semibold text-pbl-green-dark focus:outline-none focus:ring-1 focus:ring-pbl-green-main focus:bg-white transition-all cursor-pointer"
-                      >
-                        <option value="Computer Science & Engineering">Computer Science & Engineering</option>
-                        <option value="Information Technology">Information Technology</option>
-                        <option value="Electronics & Communication Engineering">Electronics & Communication</option>
-                        <option value="Mechanical Engineering">Mechanical Engineering</option>
-                        <option value="Electrical Engineering">Electrical Engineering</option>
-                        <option value="Civil Engineering">Civil Engineering</option>
-                      </select>
-                    </div>
-
-                    {formError && (
-                      <div className="p-3 bg-pbl-danger-bg border border-pbl-danger-main/20 rounded-xl text-xs font-bold text-pbl-danger-main flex items-center gap-2">
-                        <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-                        <span>{formError}</span>
-                      </div>
-                    )}
-
-                    <motion.button
-                      whileHover={{ scale: 1.01 }}
-                      whileTap={{ scale: 0.99 }}
-                      type="submit"
-                      disabled={sendingInvite}
-                      className="w-full py-2.5 px-4 bg-pbl-green-main hover:bg-pbl-green-dark text-white rounded-xl font-bold text-sm transition-all duration-200 cursor-pointer shadow-sm flex items-center justify-center gap-2"
-                    >
-                      {sendingInvite ? (
-                        <RefreshCw className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <>
-                          <Send className="w-4 h-4" /> Send Invitation
-                        </>
-                      )}
-                    </motion.button>
-                  </form>
-                </motion.div>
-
-                {/* Invitations Ledger - Right Side */}
-                <motion.div
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 }}
-                  className="bg-white border border-pbl-sand-border/40 rounded-2xl p-6 shadow-sm lg:col-span-8 space-y-5"
-                >
-                  {/* Ledger Header & Search */}
-                  <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 pb-3 border-b border-pbl-sand-border/30">
-                    <div>
-                      <h3 className="text-sm font-bold text-pbl-green-dark uppercase tracking-wider">
-                        Invitation Registry
-                      </h3>
-                      <p className="text-xs text-pbl-sand-dark font-semibold mt-0.5">
-                        Track, resend, or revoke active Dean permissions
-                      </p>
-                    </div>
-
-                    <div className="relative">
-                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-pbl-sand-dark/60">
-                        <Search className="w-4 h-4" />
-                      </span>
-                      <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search invites..."
-                        className="pl-9 pr-4 py-2 w-full sm:w-56 bg-pbl-sand-bg/40 border border-pbl-sand-border rounded-xl text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-pbl-green-main transition-all"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Filter Tabs */}
-                  <div className="flex gap-1.5 flex-wrap">
-                    {(["ALL", "PENDING", "ACCEPTED", "REVOKED"] as const).map((tab) => (
-                      <button
-                        key={tab}
-                        onClick={() => setStatusFilter(tab)}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          statusFilter === tab
-                            ? "bg-pbl-green-main text-white shadow-sm"
-                            : "bg-pbl-sand-bg/40 border border-pbl-sand-border/50 text-pbl-sand-dark hover:bg-pbl-green-light"
-                        }`}
-                      >
-                        {tab}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Registry Table */}
-                  <div className="overflow-x-auto min-h-[250px]">
-                    <table className="w-full text-left text-sm font-semibold text-pbl-green-dark border-collapse">
-                      <thead>
-                        <tr className="border-b border-pbl-sand-border/30 text-xs text-pbl-sand-dark uppercase tracking-wider font-bold">
-                          <th className="py-3 font-bold">Dean Candidate</th>
-                          <th className="py-3 font-bold">Department</th>
-                          <th className="py-3 font-bold text-center">Invited Date</th>
-                          <th className="py-3 font-bold text-center">Status</th>
-                          <th className="py-3 font-bold text-right pr-2">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-pbl-sand-border/10">
-                        <AnimatePresence initial={false}>
-                          {filteredInvites.length > 0 ? (
-                            filteredInvites.map((inv) => (
-                              <motion.tr
-                                key={inv.id}
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: "auto" }}
-                                exit={{ opacity: 0, height: 0 }}
-                                className="hover:bg-pbl-green-light/20 transition-colors"
-                              >
-                                <td className="py-3">
-                                  <div className="flex items-center space-x-2.5">
-                                    <div className="w-8 h-8 rounded-full bg-pbl-green-light border border-pbl-sand-border/30 flex items-center justify-center font-black text-xs text-pbl-green-dark">
-                                      {inv.name.split(" ").map(n => n[0]).join("")}
-                                    </div>
-                                    <div>
-                                      <div className="font-extrabold text-sm">{inv.name}</div>
-                                      <div className="text-[10px] text-pbl-sand-dark">{inv.email}</div>
-                                    </div>
-                                  </div>
-                                </td>
-                                <td className="py-3 text-xs font-bold text-pbl-sand-dark max-w-[150px] truncate">
-                                  {inv.department}
-                                </td>
-                                <td className="py-3 text-center text-xs text-pbl-sand-dark font-bold">
-                                  {inv.sentDate}
-                                </td>
-                                <td className="py-3 text-center">
-                                  <span
-                                    className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
-                                      inv.status === "ACCEPTED"
-                                        ? "bg-pbl-green-light text-pbl-green-dark border-pbl-green-medium/25"
-                                        : inv.status === "PENDING"
-                                        ? "bg-[#FDF6E9] text-pbl-green-medium border-pbl-green-medium/25"
-                                        : "bg-pbl-danger-bg text-pbl-danger-main border-pbl-danger-main/20"
-                                    }`}
-                                  >
-                                    {inv.status}
-                                  </span>
-                                </td>
-                                <td className="py-3 text-right pr-2">
-                                  <div className="flex justify-end gap-2">
-                                    {inv.status !== "ACCEPTED" && (
-                                      <button
-                                        onClick={() => handleResend(inv.id, inv.email)}
-                                        disabled={actionLoading[inv.id] !== null}
-                                        className="p-1.5 bg-pbl-sand-bg border border-pbl-sand-border rounded-lg text-pbl-green-medium hover:bg-pbl-green-light transition-all cursor-pointer hover:shadow-sm"
-                                        title="Resend Invite Email"
-                                      >
-                                        {actionLoading[inv.id] === "resend" ? (
-                                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                                        ) : (
-                                          <RefreshCw className="w-3.5 h-3.5" />
-                                        )}
-                                      </button>
-                                    )}
-                                    {inv.status !== "REVOKED" && (
-                                      <button
-                                        onClick={() => handleRevoke(inv.id, inv.name)}
-                                        disabled={actionLoading[inv.id] !== null}
-                                        className="p-1.5 bg-pbl-danger-bg border border-pbl-danger-main/10 rounded-lg text-pbl-danger-main hover:bg-pbl-danger-main/10 hover:border-pbl-danger-main/20 transition-all cursor-pointer hover:shadow-sm"
-                                        title="Revoke Permission"
-                                      >
-                                        {actionLoading[inv.id] === "revoke" ? (
-                                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                                        ) : (
-                                          <UserX className="w-3.5 h-3.5" />
-                                        )}
-                                      </button>
-                                    )}
-                                  </div>
-                                </td>
-                              </motion.tr>
-                            ))
-                          ) : (
-                            <tr>
-                              <td colSpan={5} className="py-8 text-center text-xs text-pbl-sand-dark font-bold">
-                                No invitations found matching the query.
-                              </td>
-                            </tr>
-                          )}
-                        </AnimatePresence>
-                      </tbody>
-                    </table>
-                  </div>
-                </motion.div>
-
-              </div>
+              <EnterpriseQuotesView />
             </main>
           </div>
         </div>

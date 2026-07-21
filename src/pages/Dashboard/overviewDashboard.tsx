@@ -100,6 +100,12 @@ export const OverviewDashboard: React.FC = () => {
         <div className="bg-white border border-pbl-sand-border/40 p-4 rounded-2xl shadow-sm flex items-center justify-between">
           <span className="text-sm font-bold text-pbl-green-dark">Overview Metrics & Controls</span>
           <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigate(routes.requestQuote)}
+              className="bg-pbl-green-main text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-pbl-green-dark transition-colors"
+            >
+              Request Quote
+            </button>
             <motion.button
               onClick={handleRefresh}
               className="p-2 bg-pbl-sand-bg/30 border border-pbl-sand-border/50 rounded-xl text-pbl-green-main hover:bg-pbl-green-light transition-colors cursor-pointer"
