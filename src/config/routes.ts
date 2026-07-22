@@ -14,6 +14,9 @@ export const routes = {
   settings: "/settings",
   notifications: "/notifications",
   superAdmin: "/super-admin",
+  login: "/login",
+  moderatorDashboard: "/moderator-dashboard",
+  coordinatorDashboard: "/coordinator-dashboard",
 };
 
 export function buildRoute(

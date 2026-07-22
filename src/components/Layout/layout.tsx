@@ -12,8 +12,9 @@ interface LayoutProps {
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const location = useLocation();
   const isSuperAdminRoute = location.pathname.startsWith("/super-admin");
+  const isLoginRoute = location.pathname === "/login";
 
-  if (isSuperAdminRoute) {
+  if (isSuperAdminRoute || isLoginRoute) {
     return <>{children}</>;
   }
 

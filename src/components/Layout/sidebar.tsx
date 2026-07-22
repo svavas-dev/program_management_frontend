@@ -4,11 +4,13 @@ import React, { useState, useRef, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { NAVIGATION } from "@/config/navigation";
 import { User, Settings, LogOut, ChevronRight, Bell } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { routes } from "@/config/routes";
 
 export const Sidebar: React.FC = () => {
   const navigate = useNavigate();
+  const { logout, role } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -42,10 +44,18 @@ export const Sidebar: React.FC = () => {
       <nav className="flex-1 flex flex-col items-center pt-8 space-y-5 w-full">
         {NAVIGATION.map((item) => {
           const Icon = item.icon;
+          
+          let targetPath = item.path;
+          if (item.label === 'Dashboard') {
+            if (role === 'coordinator') targetPath = routes.coordinatorDashboard;
+            else if (role === 'moderator') targetPath = routes.moderatorDashboard;
+            else targetPath = routes.dashboard; // Dean or fallback
+          }
+
           return (
             <div key={item.path} className="relative group flex items-center justify-center w-full">
               <NavLink
-                to={item.path}
+                to={targetPath}
                 className={({ isActive }) =>
                   `flex items-center justify-center w-12 h-12 rounded-xl transition-all duration-200 ${
                     isActive
@@ -134,7 +144,7 @@ export const Sidebar: React.FC = () => {
 
               <button
                 onClick={() => {
-                  alert("Logging out from program management panel...");
+                  logout();
                   setProfileOpen(false);
                 }}
                 className="w-full flex items-center justify-between px-2.5 py-2 text-sm font-bold text-pbl-danger-main hover:bg-pbl-danger-bg rounded-xl transition-all cursor-pointer text-left"

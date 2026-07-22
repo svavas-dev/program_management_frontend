@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowLeft, CheckCircle, CreditCard, XCircle } from "lucide-react";
 import PageTransition from "@/components/Layout/pageTransition";
 import { submitPayment, getInvoiceById, PaymentPayload } from "@/services/payment.service";
