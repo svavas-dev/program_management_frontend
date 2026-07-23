@@ -102,7 +102,7 @@ export default function FacultyDetails({ onBack }: FacultyDetailsProps) {
             <button className="text-xs font-bold text-[#688E75] hover:text-[#435C4A] transition-colors">View All</button>
           </div>
           <div className="flex-1 space-y-4">
-            {recentFaculty.map((fac, i) => (
+            {recentFaculty.map((fac) => (
               <div key={fac.id} className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-[#E8F3EC] flex items-center justify-center text-xs font-bold text-[#435C4A]">

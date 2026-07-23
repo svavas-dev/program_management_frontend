@@ -45,7 +45,7 @@ export const App: React.FC = () => {
               <Route path={routes.coordinatorDashboard} element={<ProtectedRoute allowedRoles={['coordinator']}><CoordinatorDashboard /></ProtectedRoute>} />
               
               {/* Other Routes - using ProtectedRoute generically */}
-              <Route path={routes.dashboard} element={<ProtectedRoute><OverviewDashboard /></ProtectedRoute>} />
+              <Route path={routes.deanDashboard} element={<ProtectedRoute><OverviewDashboard /></ProtectedRoute>} />
               <Route path={routes.projects} element={<ProtectedRoute><ProjectsList /></ProtectedRoute>} />
               <Route path={routes.projectDetail} element={<ProtectedRoute><ProjectDetail /></ProtectedRoute>} />
               <Route path={routes.faculty} element={<ProtectedRoute><FacultyEngagement /></ProtectedRoute>} />

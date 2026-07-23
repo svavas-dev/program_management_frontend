@@ -49,7 +49,7 @@ export const Sidebar: React.FC = () => {
           if (item.label === 'Dashboard') {
             if (role === 'coordinator') targetPath = routes.coordinatorDashboard;
             else if (role === 'moderator') targetPath = routes.moderatorDashboard;
-            else targetPath = routes.dashboard; // Dean or fallback
+            else targetPath = routes.deanDashboard; // Dean or fallback
           }
 
           return (

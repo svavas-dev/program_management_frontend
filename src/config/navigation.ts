@@ -18,7 +18,7 @@ export interface NavItem {
 export const NAVIGATION: NavItem[] = [
   {
     label: 'Dashboard',
-    path: routes.dashboard,
+    path: routes.deanDashboard,
     icon: LayoutDashboard,
   },
   {

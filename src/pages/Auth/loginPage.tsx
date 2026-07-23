@@ -18,7 +18,7 @@ const LoginPage = () => {
     if (isAuthenticated) {
       if (role === 'coordinator') navigate(routes.coordinatorDashboard, { replace: true });
       else if (role === 'moderator') navigate(routes.moderatorDashboard, { replace: true });
-      else navigate(routes.dashboard, { replace: true });
+      else navigate(routes.deanDashboard, { replace: true });
     }
   }, [isAuthenticated, role, navigate]);
 
@@ -34,11 +34,11 @@ const LoginPage = () => {
     setLoading(true);
 
     // Read mock credentials from .env
-    const coordinatorEmail = import.meta.env.VITE_MOCK_COORDINATOR_EMAIL || "coordinator@sthiti.edu";
+    const coordinatorEmail = import.meta.env.VITE_MOCK_COORDINATOR_EMAIL || "coordinator@sthitih.edu";
     const coordinatorPassword = import.meta.env.VITE_MOCK_COORDINATOR_PASSWORD || "coordinator123";
-    const moderatorEmail = import.meta.env.VITE_MOCK_MODERATOR_EMAIL || "moderator@sthiti.edu";
+    const moderatorEmail = import.meta.env.VITE_MOCK_MODERATOR_EMAIL || "moderator@sthitih.edu";
     const moderatorPassword = import.meta.env.VITE_MOCK_MODERATOR_PASSWORD || "moderator123";
-    const deanEmail = import.meta.env.VITE_MOCK_DEAN_EMAIL || "dean@sthiti.edu";
+    const deanEmail = import.meta.env.VITE_MOCK_DEAN_EMAIL || "dean@sthitih.edu";
     const deanPassword = import.meta.env.VITE_MOCK_DEAN_PASSWORD || "dean123";
 
     // Mock Authentication Delay
@@ -126,7 +126,7 @@ const LoginPage = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="focus:ring-green-500 focus:border-green-500 block w-full pl-10 sm:text-sm border-gray-300 rounded-xl h-11 border bg-gray-50/50"
-                  placeholder="moderator@sthiti.edu"
+                  placeholder="Enter your email"
                 />
               </div>
             </div>
@@ -194,31 +194,7 @@ const LoginPage = () => {
             </div>
           </form>
           
-          <div className="mt-6">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-200" />
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">
-                  Demo Credentials
-                </span>
-              </div>
-            </div>
-            <div className="mt-4 grid grid-cols-1 gap-2 text-xs text-gray-500 bg-gray-50 p-3 rounded-lg border border-gray-100">
-              <div className="flex justify-between">
-                <span className="font-medium text-gray-700">Moderator:</span>
-                <span>moderator@sthiti.edu</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="font-medium text-gray-700">Coordinator:</span>
-                <span>coordinator@sthiti.edu</span>
-              </div>
-              <div className="mt-2 text-center text-gray-400 italic">
-                Any password will work for demo
-              </div>
-            </div>
-          </div>
+
         </div>
       </motion.div>
     </div>

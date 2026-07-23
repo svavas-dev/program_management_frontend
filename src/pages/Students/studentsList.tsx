@@ -56,7 +56,7 @@ export const StudentsList: React.FC = () => {
         {/* Controls Bar (NO Page Header Row, moved back button and filters inside) */}
         <div className="bg-white border border-pbl-sand-border/40 p-4 rounded-2xl shadow-sm flex flex-col md:flex-row gap-4 justify-between items-center">
           <div className="flex items-center space-x-3 w-full md:w-auto">
-            <Link to={routes.dashboard} className="p-2 bg-pbl-sand-bg/30 border border-pbl-sand-border/50 text-pbl-green-main hover:bg-pbl-green-light rounded-xl transition-colors cursor-pointer flex-shrink-0">
+            <Link to={routes.deanDashboard} className="p-2 bg-pbl-sand-bg/30 border border-pbl-sand-border/50 text-pbl-green-main hover:bg-pbl-green-light rounded-xl transition-colors cursor-pointer flex-shrink-0">
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <div className="relative w-full md:w-64">

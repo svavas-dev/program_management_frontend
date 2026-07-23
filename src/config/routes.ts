@@ -1,7 +1,7 @@
 // @/config/routes.ts
 
 export const routes = {
-  dashboard: "/",
+  deanDashboard: "/dean-dashboard",
   projects: "/projects",
   projectDetail: "/projects/:id",
   faculty: "/faculty",
@@ -17,6 +17,7 @@ export const routes = {
   login: "/login",
   moderatorDashboard: "/moderator-dashboard",
   coordinatorDashboard: "/coordinator-dashboard",
+  requestQuote: "/request-quote",
 };
 
 export function buildRoute(
