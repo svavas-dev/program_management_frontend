@@ -18,6 +18,7 @@ const LoginPage = () => {
     if (isAuthenticated) {
       if (role === 'coordinator') navigate(routes.coordinatorDashboard, { replace: true });
       else if (role === 'moderator') navigate(routes.moderatorDashboard, { replace: true });
+      else if (role === 'superadmin') navigate(routes.superAdmin, { replace: true });
       else navigate(routes.deanDashboard, { replace: true });
     }
   }, [isAuthenticated, role, navigate]);
@@ -40,6 +41,8 @@ const LoginPage = () => {
     const moderatorPassword = import.meta.env.VITE_MOCK_MODERATOR_PASSWORD || "moderator123";
     const deanEmail = import.meta.env.VITE_MOCK_DEAN_EMAIL || "dean@sthitih.edu";
     const deanPassword = import.meta.env.VITE_MOCK_DEAN_PASSWORD || "dean123";
+    const superAdminEmail = import.meta.env.VITE_MOCK_SUPERADMIN_EMAIL || "admin@sthitih.edu";
+    const superAdminPassword = import.meta.env.VITE_MOCK_SUPERADMIN_PASSWORD || "admin123";
 
     // Mock Authentication Delay
     setTimeout(() => {
@@ -53,6 +56,9 @@ const LoginPage = () => {
         // Navigation is handled by the useEffect above
       } else if (email === deanEmail && password === deanPassword) {
         login('dean');
+        // Navigation is handled by the useEffect above
+      } else if ((email === superAdminEmail || email === "admin@sthiti.edu") && (password === superAdminPassword || password === "admin123")) {
+        login('superadmin');
         // Navigation is handled by the useEffect above
       } else {
         setError("Invalid credentials. Please check your email and password.");

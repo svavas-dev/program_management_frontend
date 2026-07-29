@@ -23,6 +23,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowe
       return <Navigate to={routes.coordinatorDashboard} replace />;
     } else if (role === 'moderator') {
       return <Navigate to={routes.moderatorDashboard} replace />;
+    } else if (role === 'superadmin') {
+      return <Navigate to={routes.superAdmin} replace />;
     }
   }
 

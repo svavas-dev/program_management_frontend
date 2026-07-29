@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
-type UserRole = 'coordinator' | 'moderator' | 'dean' | null;
+type UserRole = 'coordinator' | 'moderator' | 'dean' | 'superadmin' | null;
 
 interface AuthContextType {
   role: UserRole;
@@ -17,7 +17,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   useEffect(() => {
     // Check local storage for an existing session on mount
     const savedRole = localStorage.getItem('userRole');
-    if (savedRole === 'coordinator' || savedRole === 'moderator' || savedRole === 'dean') {
+    if (savedRole === 'coordinator' || savedRole === 'moderator' || savedRole === 'dean' || savedRole === 'superadmin') {
       setRole(savedRole as UserRole);
     }
   }, []);
@@ -26,12 +26,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setRole(newRole);
     if (newRole) {
       localStorage.setItem('userRole', newRole);
+      if (newRole === 'superadmin') {
+        localStorage.setItem('superAdmin_authenticated', 'true');
+      }
     }
   };
 
   const logout = () => {
     setRole(null);
     localStorage.removeItem('userRole');
+    localStorage.removeItem('superAdmin_authenticated');
   };
 
   return (

@@ -474,12 +474,12 @@ export const SuperAdminDashboard: React.FC = () => {
 
     // Mock network lag
     setTimeout(() => {
-      if (loginEmail === "admin@sthiti.edu" && loginPassword === "admin123") {
+      if ((loginEmail === "admin@sthitih.edu" || loginEmail === "admin@sthiti.edu") && loginPassword === "admin123") {
         setIsLoggedIn(true);
         localStorage.setItem("superAdmin_authenticated", "true");
         showToast("Authenticated successfully as Super Admin!", "success");
       } else {
-        setLoginError("Invalid email or password. Use: admin@sthiti.edu / admin123");
+        setLoginError("Invalid email or password. Use: admin@sthitih.edu / admin123");
         showToast("Authentication failed.", "error");
       }
       setLoginLoading(false);
@@ -567,7 +567,7 @@ export const SuperAdminDashboard: React.FC = () => {
                       type="email"
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
-                      placeholder="admin@sthiti.edu"
+                      placeholder="admin@sthitih.edu"
                       className="w-full pl-10 pr-4 py-3 bg-pbl-sand-bg/40 border border-pbl-sand-border rounded-xl text-sm font-semibold text-pbl-green-dark placeholder-pbl-sand-dark/50 focus:outline-none focus:ring-1 focus:ring-pbl-green-main focus:bg-white transition-all"
                     />
                   </div>
@@ -623,7 +623,7 @@ export const SuperAdminDashboard: React.FC = () => {
             {/* Quick credentials helper for testability */}
             <div className="text-center mt-6">
               <span className="text-xs text-pbl-sand-dark/70 font-semibold">
-                Test Credentials: <code className="bg-pbl-sand-main/30 px-1.5 py-0.5 rounded text-pbl-green-dark">admin@sthiti.edu</code> / <code className="bg-pbl-sand-main/30 px-1.5 py-0.5 rounded text-pbl-green-dark">admin123</code>
+                Test Credentials: <code className="bg-pbl-sand-main/30 px-1.5 py-0.5 rounded text-pbl-green-dark">admin@sthitih.edu</code> / <code className="bg-pbl-sand-main/30 px-1.5 py-0.5 rounded text-pbl-green-dark">admin123</code>
               </span>
             </div>
           </motion.div>
@@ -694,7 +694,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 </div>
                 <div className="hidden md:block text-left">
                   <p className="text-xs font-black text-pbl-green-dark leading-tight">Super Administrator</p>
-                  <p className="text-[9px] font-bold text-pbl-sand-dark">admin@sthiti.edu</p>
+                  <p className="text-[9px] font-bold text-pbl-sand-dark">admin@sthitih.edu</p>
                 </div>
               </div>
             </div>
