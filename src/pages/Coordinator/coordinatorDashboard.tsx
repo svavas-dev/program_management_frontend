@@ -9,24 +9,42 @@ import TeamsDetails from "./TeamsDetails";
 import ProblemDetails from "./ProblemDetails";
 
 const CoordinatorDashboard = () => {
-  const [isPopulatedMode, setIsPopulatedMode] = useState(false);
-  const [isProgramInitiated, setIsProgramInitiated] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const activeView = searchParams.get('view') || 'overview';
+  const [isPopulatedMode, setIsPopulatedMode] = useState(() => {
+    const saved = localStorage.getItem("coordinator_populated_mode");
+    return saved === "true";
+  });
+
+  const [isProgramInitiated, setIsProgramInitiated] = useState(() => {
+    const savedProgram = localStorage.getItem("coordinator_program_initiated");
+    const savedPopulated = localStorage.getItem("coordinator_populated_mode");
+    return savedProgram === "true" || savedPopulated === "true" || !!searchParams.get("view");
+  });
+
+  const activeView =
+    searchParams.get("view") ||
+    localStorage.getItem("coordinator_active_view") ||
+    "overview";
 
   const setActiveView = (view: string) => {
+    localStorage.setItem("coordinator_active_view", view);
+    setIsProgramInitiated(true);
+    localStorage.setItem("coordinator_program_initiated", "true");
     setSearchParams({ view });
   };
 
   const handleWizardSuccess = () => {
     setIsProgramInitiated(true);
+    localStorage.setItem("coordinator_program_initiated", "true");
   };
 
   const handleToggleDemoMode = () => {
     const newValue = !isPopulatedMode;
     setIsPopulatedMode(newValue);
     setIsProgramInitiated(newValue);
+    localStorage.setItem("coordinator_populated_mode", String(newValue));
+    localStorage.setItem("coordinator_program_initiated", String(newValue));
   };
 
   return (
